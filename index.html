@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KICKS LITE - Sneaker Store</title>
+
+<style>
+:root {
+  --bg:#111317;
+  --surface:#1a1d24;
+  --text:#f3f4f6;
+  --muted:#9ca3af;
+  --accent:#ff5a1f;
+  --border:#2e3440;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+}
+
+.container {
+  width:min(1100px,92%);
+  margin:auto;
+}
+
+header {
+  background:#17191f;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:15px 0;
+}
+
+.brand {
+  font-size:24px;
+  font-weight:bold;
+}
+
+.brand span {
+  color:var(--accent);
+}
+
+nav {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
+button {
+  cursor:pointer;
+  font-family:inherit;
+}
+
+.nav button {
+  background:transparent;
+  border:0;
+  color:var(--muted);
+  padding:8px;
+}
+
+.nav button.active,
+.nav button:hover {
+  color:var(--accent);
+}
+
+.cart-top {
+  background:var(--accent);
+  color:white;
+  border:0;
+  padding:9px 14px;
+  border-radius:8px;
+}
+
+main {
+  min-height:75vh;
+  padding:35px 0;
+}
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+}
+
+h1 {
+  font-size:32px;
+  margin-bottom:12px;
+}
+
+.lead {
+  color:var(--muted);
+  margin-bottom:22px;
+}
+
+.hero {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  align-items:center;
+  gap:25px;
+  background:var(--surface);
+  padding:25px;
+  border-radius:15px;
+  margin-bottom:30px;
+}
+
+.hero img {
+  width:100%;
+  height:280px;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+.btn {
+  background:var(--accent);
+  color:white;
+  border:0;
+  padding:10px 17px;
+  border-radius:7px;
+  margin:5px 3px;
+}
+
+.btn:hover {
+  background:#e04812;
+}
+
+.btn-dark {
+  background:#303642;
+}
+
+.features,
+.products {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.box,.card,.detail {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+}
+
+.box h3 {
+  color:var(--accent);
+  margin-bottom:8px;
+}
+
+.filter {
+  margin:15px 0;
+}
+
+.filter button,.size button {
+  background:#303642;
+  color:white;
+  border:1px solid var(--border);
+  padding:8px 13px;
+  border-radius:7px;
+  margin:4px;
+}
+
+.filter button.active,
+.size button.active {
+  background:var(--accent);
+}
+
+.card {
+  padding:0;
+  overflow:hidden;
+}
+
+.card img {
+  width:100%;
+  height:180px;
+  object-fit:cover;
+}
+
+.card-body {
+  padding:15px;
+}
+
+.price {
+  color:var(--accent);
+  font-size:20px;
+  font-weight:bold;
+}
+
+.detail {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+}
+
+.detail img {
+  width:100%;
+  border-radius:10px;
+}
+
+input,textarea {
+  width:100%;
+  padding:12px;
+  margin:7px 0 15px;
+  background:#303642;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:7px;
+}
+
+label {
+  display:block;
+  color:var(--muted);
+}
+
+footer {
+  text-align:center;
+  padding:22px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+}
+
+#cart {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:20;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+
+#cart.open {
+  display:flex;
+}
+
+.cart-box {
+  background:var(--surface);
+  padding:22px;
+  border-radius:12px;
+  width:min(450px,100%);
+  max-height:85vh;
+  overflow:auto;
+}
+
+.cart-item {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+
+@media(max-width:600px) {
+  .nav {
+    justify-content:center;
+  }
+  nav {
+    justify-content:center;
+  }
+  h1 {
+    font-size:25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container nav">
+  <div class="brand">KICKS <span>LITE</span></div>
+
+  <nav>
+    <button class="active" onclick="showPage('home',this)">หน้าแรก</button>
+    <button onclick="showPage('shop',this)">สินค้า</button>
+    <button onclick="showPage('detail',this)">รายละเอียดสินค้า</button>
+    <button onclick="showPage('about',this)">เกี่ยวกับเรา</button>
+    <button onclick="showPage('contact',this)">ติดต่อเรา</button>
+  </nav>
+
+  <button class="cart-top" onclick="toggleCart(true)">
+    ตะกร้า (<span id="count">0</span>)
+  </button>
+</div>
+</header>
+
+<main class="container">
+
+<!-- หน้า 1 -->
+<section id="home" class="page active">
+  <div class="hero">
+    <div>
+      <p style="color:#ff5a1f">NEW COLLECTION 2026</p>
+      <h1>รองเท้าผ้าใบ<br>สไตล์สตรีทสุดเท่</h1>
+      <p class="lead">
+        ค้นพบรองเท้าคุณภาพดี ใส่สบาย
+        เหมาะกับทุกวันในสไตล์ของคุณ
+      </p>
+      <button class="btn" onclick="showPage('shop')">
+        เลือกซื้อสินค้า
+      </button>
+    </div>
+    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800"
+    alt="รองเท้าผ้าใบ">
+  </div>
+
+  <div class="features">
+    <div class="box">
+      <h3>คุณภาพดี</h3>
+      <p>คัดสรรรองเท้าที่มีคุณภาพ</p>
+    </div>
+    <div class="box">
+      <h3>ใส่สบาย</h3>
+      <p>เหมาะสำหรับการเดินและออกกำลังกาย</p>
+    </div>
+    <div class="box">
+      <h3>จัดส่งทั่วประเทศ</h3>
+      <p>บริการจัดส่งถึงบ้าน</p>
+    </div>
+  </div>
+</section>
+
+<!-- หน้า 2 -->
+<section id="shop" class="page">
+  <h1>สินค้าทั้งหมด</h1>
+  <p class="lead">เลือกรองเท้ารุ่นที่คุณชื่นชอบ</p>
+
+  <div class="filter">
+    <button class="active" onclick="filterShoes('ทั้งหมด',this)">ทั้งหมด</button>
+    <button onclick="filterShoes('ไลฟ์สไตล์',this)">ไลฟ์สไตล์</button>
+    <button onclick="filterShoes('กีฬา',this)">กีฬา</button>
+  </div>
+
+  <div id="products" class="products"></div>
+</section>
+
+<!-- หน้า 3 -->
+<section id="detail" class="page">
+  <h1>รายละเอียดสินค้า</h1>
+  <div class="detail">
+    <img id="detail-img" src="" alt="รองเท้า">
+    <div>
+      <h2 id="detail-name">Lite Runner 01</h2>
+      <p id="detail-desc" class="lead"></p>
+      <p class="price" id="detail-price"></p>
+      <p>เลือกไซส์รองเท้า</p>
+      <div class="size" id="detail-sizes"></div>
+      <button class="btn" onclick="addDetail()">เพิ่มลงตะกร้า</button>
+      <button class="btn btn-dark" onclick="showPage('shop')">กลับไปหน้าสินค้า</button>
+    </div>
+  </div>
+</section>
+
+<!-- หน้า 4 -->
+<section id="about" class="page">
+  <h1>เกี่ยวกับ KICKS LITE</h1>
+  <p class="lead">
+    ร้านรองเท้าผ้าใบที่นำเสนอรองเท้าหลากหลายสไตล์
+    สำหรับคนที่รักแฟชั่นและการแต่งตัว
+  </p>
+
+  <div class="features">
+    <div class="box">
+      <h3>ประวัติร้าน</h3>
+      <p>KICKS LITE เกิดจากความชื่นชอบรองเท้าผ้าใบ
+      และต้องการแบ่งปันรองเท้าสวยๆ ให้ทุกคน</p>
+    </div>
+    <div class="box">
+      <h3>เป้าหมายของเรา</h3>
+      <p>มุ่งมั่นนำเสนอสินค้าและบริการที่ดี
+      พร้อมสร้างความประทับใจให้ลูกค้า</p>
+    </div>
+  </div>
+</section>
+
+<!-- หน้า 5 -->
+<section id="contact" class="page">
+  <h1>ติดต่อเรา</h1>
+  <p class="lead">สอบถามข้อมูลเพิ่มเติมได้ที่นี่</p>
+
+  <div class="box">
+    <form onsubmit="sendMessage(event)">
+      <label>ชื่อ</label>
+      <input id="name" type="text" required placeholder="กรอกชื่อ">
+
+      <label>อีเมล</label>
+      <input type="email" required placeholder="กรอกอีเมล">
+
+      <label>ข้อความ</label>
+      <textarea required rows="4" placeholder="พิมพ์ข้อความ"></textarea>
+
+      <button class="btn" type="submit">ส่งข้อความ</button>
+    </form>
+    <p id="message"></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ตะกร้าสินค้า -->
+<div id="cart" onclick="if(event.target===this)toggleCart(false)">
+  <div class="cart-box">
+    <h2>ตะกร้าสินค้า</h2>
+    <button class="btn btn-dark" onclick="toggleCart(false)">ปิด</button>
+    <div id="cart-items"></div>
+    <h3 id="total">ยอดรวม ฿0</h3>
+    <button class="btn" onclick="checkout()">ยืนยันสั่งซื้อ</button>
+    <p id="cart-message"></p>
+  </div>
+</div>
+
+<footer>
+  © 2026 KICKS LITE | Sneaker Store
+</footer>
+
+<script>
+const shoes = [
+  {
+    id:1,
+    name:"Lite Runner 01",
+    category:"กีฬา",
+    price:2590,
+    img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700",
+    desc:"รองเท้าวิ่งน้ำหนักเบา ใส่สบาย"
+  },
+  {
+    id:2,
+    name:"Street Low Classic",
+    category:"ไลฟ์สไตล์",
+    price:2290,
+    img:"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=700",
+    desc:"รองเท้าสไตล์สตรีท เรียบเท่"
+  },
+  {
+    id:3,
+    name:"Cloud Step Knit",
+    category:"กีฬา",
+    price:2490,
+    img:"https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=700",
+    desc:"รองเท้าผ้านิตยืดหยุ่น น้ำหนักเบา"
+  },
+  {
+    id:4,
+    name:"Retro Court 88",
+    category:"ไลฟ์สไตล์",
+    price:2790,
+    img:"https://images.unsplash.com/photo-1549298916-b41d501d3772?w=700",
+    desc:"รองเท้าสไตล์วินเทจ"
+  },
+  {
+    id:5,
+    name:"Pace Tempo Pro",
+    category:"กีฬา",
+    price:2890,
+    img:"https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=700",
+    desc:"รองเท้าสำหรับออกกำลังกาย"
+  },
+  {
+    id:6,
+    name:"Urban Walk Low",
+    category:"ไลฟ์สไตล์",
+    price:2190,
+    img:"https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=700",
+    desc:"รองเท้าใส่เดินทุกวัน"
+  }
+];
+
+let cart = [];
+let currentShoe = shoes[0];
+let selectedSize = 42;
+let currentFilter = "ทั้งหมด";
+
+function showPage(id,btn) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+
+  window.scrollTo(0,0);
+}
+
+function filterShoes(category,btn) {
+  currentFilter=category;
+  document.querySelectorAll(".filter button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderShoes();
+}
+
+function renderShoes() {
+  const list=currentFilter==="ทั้งหมด"
+    ? shoes
+    : shoes.filter(s=>s.category===currentFilter);
+
+  document.getElementById("products").innerHTML=list.map(s=>`
+    <div class="card">
+      <img src="${s.img}" alt="${s.name}">
+      <div class="card-body">
+        <h3>${s.name}</h3>
+        <p>${s.category}</p>
+        <p class="price">฿${s.price.toLocaleString()}</p>
+        <button class="btn" onclick="openDetail(${s.id})">รายละเอียด</button>
+        <button class="btn btn-dark" onclick="addCart(${s.id},42)">ใส่ตะกร้า</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openDetail(id) {
+  currentShoe=shoes.find(s=>s.id===id);
+  selectedSize=42;
+
+  document.getElementById("detail-img").src=currentShoe.img;
+  document.getElementById("detail-name").textContent=currentShoe.name;
+  document.getElementById("detail-desc").textContent=currentShoe.desc;
+  document.getElementById("detail-price").textContent="฿"+currentShoe.price.toLocaleString();
+
+  document.getElementById("detail-sizes").innerHTML=[40,41,42,43,44].map(size=>`
+    <button class="${size===42?'active':''}" onclick="selectSize(${size},this)">${size}</button>
+  `).join("");
+
+  showPage("detail");
+}
+
+function selectSize(size,btn) {
+  selectedSize=size;
+  document.querySelectorAll("#detail-sizes button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function addDetail() {
+  addCart(currentShoe.id,selectedSize);
+}
+
+function addCart(id,size) {
+  const shoe=shoes.find(s=>s.id===id);
+  const found=cart.find(c=>c.id===id&&c.size===size);
+
+  if(found) found.qty++;
+  else cart.push({...shoe,size,qty:1});
+
+  updateCart();
+  toggleCart(true);
+}
+
+function updateCart() {
+  document.getElementById("count").textContent=
+    cart.reduce((sum,item)=>sum+item.qty,0);
+
+  document.getElementById("cart-items").innerHTML=cart.length
+    ? cart.map((item,i)=>`
+      <div class="cart-item">
+        <div>
+          ${item.name}<br>
+          ไซส์ ${item.size} | ฿${item.price.toLocaleString()}
+        </div>
+        <div>
+          <button onclick="changeQty(${i},-1)">-</button>
+          ${item.qty}
+          <button onclick="changeQty(${i},1)">+</button>
+        </div>
+      </div>
+    `).join("")
+    : "<p>ยังไม่มีสินค้าในตะกร้า</p>";
+
+  const total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+  document.getElementById("total").textContent="ยอดรวม ฿"+total.toLocaleString();
+}
+
+function changeQty(index,delta) {
+  cart[index].qty+=delta;
+  if(cart[index].qty<=0) cart.splice(index,1);
+  updateCart();
+}
+
+function toggleCart(open) {
+  document.getElementById("cart").classList.toggle("open",open);
+  document.getElementById("cart").style.display=open?"flex":"none";
+}
+
+function checkout() {
+  const msg=document.getElementById("cart-message");
+  if(cart.length===0) {
+    msg.textContent="กรุณาเลือกสินค้าก่อน";
+    return;
+  }
+  cart=[];
+  updateCart();
+  msg.textContent="ขอบคุณที่ใช้บริการ KICKS LITE!";
+}
+
+function sendMessage(event) {
+  event.preventDefault();
+  document.getElementById("message").textContent=
+    "ขอบคุณครับ ระบบได้รับข้อความแล้ว";
+  event.target.reset();
+}
+
+renderShoes();
+updateCart();
+</script>
+
+</body>
+</html>
